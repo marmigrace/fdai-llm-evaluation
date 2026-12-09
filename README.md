@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-  <img src="assets/readme/hero-light.svg" width="100%" alt="LLM Evaluation, part of the Forward-Deployed AI Lab: a framework-neutral Python package and CLI that evaluates RAG APIs and agent workflows. A synthetic dataset runs against the target API, deterministic checks score citations, schemas and tool calls, and results are compared to an approved baseline.">
+  <img src="assets/readme/hero-light.svg" width="100%" alt="LLM Evaluation, part of the Forward-Deployed AI Lab: evaluate LLM apps like a test suite. A golden dataset runs against the app, metrics such as groundedness, relevance, citation accuracy, tool-call match, latency and cost are scored by code and LLM judges, compared with a baseline, and gated in CI.">
 </picture>
 
 <h1 align="center">LLM Evaluation</h1>
@@ -21,9 +21,9 @@
   <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
 </p>
 
-**Evaluations you can rerun and defend, with code scoring first and LLM judges second.**
+**LLM evaluation as a test suite: golden datasets, standard metrics, baselines and regression gates for RAG and agent apps.**
 
-*Where it's heading:* a framework-neutral harness that makes every AI change provable against a baseline.
+*Where it's heading:* a framework-neutral harness that scores groundedness, relevance, citations and tool use, with code checks first and LLM-as-judge second.
 
 > **Status:** architecture and contract proposal; nothing is implemented yet. Target organisation `forward-deployed-ai-lab`; current owner `marmigrace`. Everything below is the plan, not a result.
 
