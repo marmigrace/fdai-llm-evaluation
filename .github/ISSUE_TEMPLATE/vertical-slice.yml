@@ -1,0 +1,22 @@
+name: Evaluation slice
+description: Propose a reproducible metric, adapter or report increment
+title: "[Eval]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: outcome
+    attributes: {label: Outcome and acceptance criteria}
+    validations: {required: true}
+  - type: textarea
+    id: metric
+    attributes: {label: Metric definition and deterministic/judge classification}
+  - type: textarea
+    id: reproducibility
+    attributes: {label: Dataset, model/judge, prompt, target and baseline versions}
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope checks
+      options:
+        - {label: Synthetic data only, required: true}
+        - {label: Flaky cases remain reported, required: true}
