@@ -1,0 +1,2 @@
+# ADR 0003: Deployment
+Status: Proposed. CLI and GitHub Actions first; containerized shared runner only if required. Bicep is reserved for Azure shared services. Do not send confidential datasets to external evaluators.

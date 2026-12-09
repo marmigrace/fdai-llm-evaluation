@@ -1,0 +1,2 @@
+# ADR 0005: Metrics and contracts
+Status: Proposed. JSON Schema for case and result records; deterministic metrics remain authoritative for schema/citation/tool compliance. Ragas/Phoenix metrics complement rather than replace them.

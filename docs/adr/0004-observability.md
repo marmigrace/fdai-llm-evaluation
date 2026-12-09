@@ -1,0 +1,2 @@
+# ADR 0004: Observability
+Status: Proposed. OpenTelemetry ingestion and Phoenix local backend; isolate evolving generative-AI conventions behind adapters. Redact prompts, credentials and personal information.

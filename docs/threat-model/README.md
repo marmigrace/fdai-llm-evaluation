@@ -1,0 +1,2 @@
+# Threat model status
+Review required. Assess confidential data in datasets/traces, target URL abuse/SSRF, credential exposure, prompt/judge egress, report artifacts, dependency supply chain, and retention. Use synthetic data only.

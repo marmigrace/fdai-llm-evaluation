@@ -1,0 +1,2 @@
+# ADR 0002: Results storage
+Status: Proposed. JSONL datasets and JSON artifacts are portable; DuckDB is local analysis default; PostgreSQL is optional shared deployment. Preserve source records and reproducibility metadata.
