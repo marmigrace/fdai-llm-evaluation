@@ -35,7 +35,7 @@ Everything below is the plan. The target organisation is `forward-deployed-ai-la
 
 Most AI evaluations can't be rerun. The judge prompt changed and the dataset moved. The model version wasn't recorded and a flaky case quietly disappeared from the report.
 
-This package will record everything needed to reproduce a run. It will keep deterministic checks (citations, schemas, tool calls, approvals) separate from LLM-judge metrics, so a score says which kind of evidence it rests on.
+This package will record everything needed to reproduce a run. It will keep deterministic checks (citations, schemas, tool calls, approvals) separate from LLM-judge metrics, so a score always says which kind of evidence it rests on.
 
 ## How it will work
 
