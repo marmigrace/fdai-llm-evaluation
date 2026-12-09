@@ -63,6 +63,22 @@ Python 3.12 · uv · pytest · Ragas plus deterministic assertions · OpenTeleme
 
 Review the architecture, ADRs, contracts, threat model and milestones before implementing.
 
+## Under the hood
+
+Five design decisions are already written down as proposed ADRs:
+
+| Decision | What was chosen |
+|---|---|
+| [Language and package](docs/adr/0001-language-framework.md) | Python 3.12 package + CLI, `uv`, pytest, Ruff, mypy |
+| [Results storage](docs/adr/0002-persistence.md) | JSONL datasets and JSON artifacts are portable |
+| [Deployment](docs/adr/0003-deployment.md) | CLI and GitHub Actions first |
+| [Observability](docs/adr/0004-observability.md) | OpenTelemetry ingestion and Phoenix local backend |
+| [Metrics and contracts](docs/adr/0005-metrics-and-contracts.md) | JSON Schema for case and result records |
+
+**Quality gates already in `.github/workflows/`:** CI, CodeQL code scanning, container image scanning and a release workflow; most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
+
+**Engineering on show:** evaluation design, reproducibility metadata, deterministic scorers alongside LLM judges, CI-friendly JUnit reporting.
+
 ## Roadmap
 
 | | Milestone |
