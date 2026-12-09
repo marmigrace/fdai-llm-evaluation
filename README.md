@@ -13,25 +13,29 @@
 </p>
 
 <p align="center">
-  <a href="#why-this-exists">Why</a> ·
-  <a href="#how-it-will-work">How it works</a> ·
-  <a href="#guardrails">Guardrails</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#repository-map">Map</a> ·
+  <a href="#why-this-exists">Why</a> |
+  <a href="#how-it-will-work">How it works</a> |
+  <a href="#guardrails">Guardrails</a> |
+  <a href="#getting-started">Getting started</a> |
+  <a href="#roadmap">Roadmap</a> |
+  <a href="#repository-map">Map</a> |
+  <a href="#contributing">Contributing</a> |
   <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
 </p>
 
 **LLM evaluation as a test suite: golden datasets, standard metrics, baselines and regression gates for RAG and agent apps.**
 
-*Where it's heading:* a framework-neutral harness that scores groundedness, relevance, citations and tool use, with code checks first and LLM-as-judge second.
+**Status:** Active. This is an architecture and contract proposal and nothing is implemented yet.
 
-> **Status:** architecture and contract proposal; nothing is implemented yet. Target organisation `forward-deployed-ai-lab`; current owner `marmigrace`. Everything below is the plan, not a result.
+Everything below is the plan. The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
+
+*Where it's heading:* a framework-neutral harness that scores groundedness, relevance, citations and tool use, with code checks first and LLM-as-judge second.
 
 ## Why this exists
 
-Most AI evaluations can't be rerun. The judge prompt changed, the dataset moved, the model version wasn't recorded, and a flaky case quietly disappeared from the report.
+Most AI evaluations can't be rerun. The judge prompt changed and the dataset moved. The model version wasn't recorded and a flaky case quietly disappeared from the report.
 
-This package records everything needed to reproduce a run and keeps deterministic checks (citations, schemas, tool calls, approvals) separate from LLM-judge metrics, so a score always says which kind of evidence it rests on.
+This package will record everything needed to reproduce a run. It will keep deterministic checks (citations, schemas, tool calls, approvals) separate from LLM-judge metrics, so a score always says which kind of evidence it rests on.
 
 ## How it will work
 
@@ -49,7 +53,7 @@ flowchart LR
     class E ok
 ```
 
-**First slice:** Run an HTTP target against ten synthetic RAG cases and five tool-workflow cases, calculate deterministic citation, schema and tool checks, save reproducible JSON and JUnit results, and compare them with a checked-in baseline.
+The first slice will run an HTTP target against ten synthetic RAG cases and five tool-workflow cases. It will calculate deterministic citation, schema and tool checks, save reproducible JSON and JUnit results and compare them with a checked-in baseline.
 
 ## Guardrails
 
@@ -57,13 +61,19 @@ flowchart LR
 - Record evaluator, model, judge version, prompt, temperature, dataset and target version, latency and token/cost metadata.
 - Flaky cases stay visible in the report.
 - Adapters are optional and framework-neutral.
-- Synthetic data only; publish only measured results.
+- Synthetic data only. Publish only measured results.
 
 ## Planned stack
 
-Python 3.12 · uv · pytest · Ragas plus deterministic assertions · OpenTelemetry/Phoenix · DuckDB · JSON, JUnit, Markdown and HTML reports
+Python 3.12, uv, pytest, Ragas plus deterministic assertions, OpenTelemetry/Phoenix and DuckDB, with JSON, JUnit, Markdown and HTML reports.
 
 Review the architecture, ADRs, contracts, threat model and milestones before implementing.
+
+## Getting started
+
+Nothing is implemented yet, so there is nothing to run. Start by reading the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), [contract](contracts/dataset.schema.json), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
+
+The only work at this stage is creating synthetic JSONL datasets. The [local development runbook](docs/runbooks/local-development.md) sets out the plan for after the package is implemented. Validate data with `fdai-eval validate-dataset`, run a local target, compare to an approved baseline and emit reports.
 
 ## Under the hood
 
@@ -77,9 +87,9 @@ Five design decisions are already written down as proposed ADRs:
 | [Observability](docs/adr/0004-observability.md) | OpenTelemetry ingestion and Phoenix local backend |
 | [Metrics and contracts](docs/adr/0005-metrics-and-contracts.md) | JSON Schema for case and result records |
 
-**Quality gates already in `.github/workflows/`:** CI, CodeQL code scanning, container image scanning and a release workflow; most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
+The quality gates already in `.github/workflows/` are CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
 
-**Engineering on show:** evaluation design, reproducibility metadata, deterministic scorers alongside LLM judges, CI-friendly JUnit reporting.
+The project is meant to show evaluation design, reproducibility metadata, deterministic scorers alongside LLM judges and CI-friendly JUnit reporting.
 
 ## Roadmap
 
@@ -102,7 +112,19 @@ Full breakdown: [milestones](docs/roadmap/milestones.md).
 | [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
 | [Case study requirements](docs/case-study/README.md) | What a published case study must show |
 | Runbooks | [local development](docs/runbooks/local-development.md) |
-| [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | How to propose changes and report issues |
+| [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
+
+## Checks
+
+Run `make lint typecheck test` before you push. CI runs the baseline check on every pull request.
+
+## Contributing
+
+This is a solo-maintained repository. Raise an issue first, then open a pull request that closes it. Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before you start. Report vulnerabilities as [SECURITY.md](SECURITY.md) describes.
+
+## Licence
+
+No licence is granted. All rights reserved.
 
 ## Part of the Forward-Deployed AI Lab
 
