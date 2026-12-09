@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-  <img src="assets/readme/hero-light.svg" width="100%" alt="LLM Evaluation, part of the Forward-Deployed AI Lab: a framework-neutral Python package and CLI that evaluates RAG APIs and agent workflows. Proposal, no code yet. A synthetic dataset runs against the target API, deterministic checks score citations, schemas and tool calls, and results are compared to an approved baseline.">
+  <img src="assets/readme/hero-light.svg" width="100%" alt="LLM Evaluation, part of the Forward-Deployed AI Lab: a framework-neutral Python package and CLI that evaluates RAG APIs and agent workflows. A synthetic dataset runs against the target API, deterministic checks score citations, schemas and tool calls, and results are compared to an approved baseline.">
 </picture>
 
 <h1 align="center">LLM Evaluation</h1>
@@ -21,7 +21,9 @@
   <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
 </p>
 
-**A framework-neutral Python package and CLI that evaluates RAG APIs and agent workflows reproducibly. Never just an LLM judge.**
+**Evaluations you can rerun and defend, with code scoring first and LLM judges second.**
+
+*Where it's heading:* a framework-neutral harness that makes every AI change provable against a baseline.
 
 > **Status:** architecture and contract proposal; nothing is implemented yet. Target organisation `forward-deployed-ai-lab`; current owner `marmigrace`. Everything below is the plan, not a result.
 
@@ -120,4 +122,4 @@ Nine small, honest projects that show how AI gets deployed inside an enterprise:
 
 ---
 
-<p align="center"><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>: AI does the heavy lifting, plain code says pass or fail, and a person signs off.</sub></p>
+<p align="center"><a href="https://github.com/marmigrace"><img src="assets/readme/avatar.png" width="64" height="64" alt="Marmi's avatar"></a><br><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>: AI does the heavy lifting, plain code says pass or fail, and a person signs off.</sub></p>
