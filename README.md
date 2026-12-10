@@ -41,7 +41,7 @@ This package will record everything needed to reproduce a run. It will keep dete
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
-  <img alt="How it will work: Synthetic dataset JSONL, hashed; Run target RAG or workflow API; Deterministic scorers; Optional judge metrics, labelled; Compared to approved baseline" src="./docs/diagrams/readme-flow-light.excalidraw.svg">
+  <img alt="How it will work: Synthetic dataset JSONL, hashed. Run target RAG or workflow API. Deterministic scorers. Optional judge metrics, labelled. Compared to approved baseline" src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
 The first slice will run an HTTP target against ten synthetic RAG cases and five tool-workflow cases. It will calculate deterministic citation, schema and tool checks, save reproducible JSON and JUnit results and compare them with a checked-in baseline.
