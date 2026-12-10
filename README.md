@@ -39,19 +39,10 @@ This package will record everything needed to reproduce a run. It will keep dete
 
 ## How it will work
 
-```mermaid
-flowchart LR
-    A["Synthetic dataset<br/>JSONL, hashed"]
-    B["Run target<br/>RAG or workflow API"]
-    C["Deterministic<br/>scorers"]
-    D["Optional judge<br/>metrics, labelled"]
-    E(["Compared to<br/>approved baseline"])
-    A --> B --> C --> D --> E
-    classDef step fill:#E3EEF5,stroke:#2B6A8F,color:#14202B
-    classDef ok fill:#E2F2EA,stroke:#2E7D5B,color:#14202B
-    class A,B,C,D step
-    class E ok
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
+  <img alt="How it will work: Synthetic dataset JSONL, hashed; Run target RAG or workflow API; Deterministic scorers; Optional judge metrics, labelled; Compared to approved baseline" src="./docs/diagrams/readme-flow-light.excalidraw.svg">
+</picture>
 
 The first slice will run an HTTP target against ten synthetic RAG cases and five tool-workflow cases. It will calculate deterministic citation, schema and tool checks, save reproducible JSON and JUnit results and compare them with a checked-in baseline.
 
