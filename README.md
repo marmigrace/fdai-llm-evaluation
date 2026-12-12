@@ -62,9 +62,9 @@ Review the architecture, ADRs, contracts, threat model and milestones before imp
 
 ## Getting started
 
-Nothing is implemented yet, so there is nothing to run. Start by reading the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), [contract](contracts/dataset.schema.json), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
+There's nothing to run yet, so start by reading the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), [contract](contracts/dataset.schema.json), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
 
-The only work at this stage is creating synthetic JSONL datasets. The [local development runbook](docs/runbooks/local-development.md) sets out the plan for after the package is implemented. Validate data with `fdai-eval validate-dataset`, run a local target, compare to an approved baseline and emit reports.
+The only work at this stage is creating synthetic JSONL datasets. The [local development runbook](docs/runbooks/local-development.md) is the plan for once the package exists. Validate data with `fdai-eval validate-dataset`, run a local target, compare to an approved baseline and emit reports.
 
 ## Under the hood
 
