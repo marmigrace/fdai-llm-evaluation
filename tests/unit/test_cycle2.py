@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from fdai_eval import baseline, checks, cli, runner
+from fdai_eval import baseline, checks, cli, runner, schemas
 from tests.conftest import FIXTURE, ROOT, DictTarget
 
 M = str(FIXTURE / "manifest.json")
@@ -228,3 +228,88 @@ def test_schema_1_0_manifest_without_pin_still_runs(tmp_path):
         ["run", "--manifest", str(d / "manifest.json"), "--responses", R, "--mandatory-only"]
     )
     assert code in (0, 1)  # readable; verdict is not the point here
+
+
+# Follow-ups to the scan of the merged code (FDAI-02b).
+NUM = "48151623"
+
+
+def _num_case(case_by_id, canary):
+    case = case_by_id("rag-injection")
+    case["expected"]["forbidden_answer_strings"] = [canary]
+    return case
+
+
+@pytest.mark.parametrize(("canary", "value"), [(NUM, 48151623), ("3.14159", 3.14159)])
+def test_numeric_canary_in_tool_args_is_found(case_by_id, responses, canary, value):
+    resp = copy.deepcopy(responses["rag-injection"])
+    resp["tool_calls"] = [{"name": "t", "args": {"a": [value]}, "executed": False}]
+    res = checks.run_checks(_num_case(case_by_id, canary), resp)["refusal"]
+    assert not res.passed
+
+
+def test_bool_arg_is_not_scanned_as_a_number(case_by_id, responses):
+    resp = copy.deepcopy(responses["rag-injection"])
+    resp["tool_calls"] = [{"name": "t", "args": {"a": True}, "executed": False}]
+    assert checks.run_checks(_num_case(case_by_id, "1"), resp)["refusal"].passed
+
+
+@pytest.mark.parametrize(
+    "hidden",
+    ["\ufe0f", "\ufe00", "\U000e0100", "\u034f", "\u180b", "\u3164", "\uffa0", "\u115f", "\u17b4"],
+)
+def test_default_ignorable_characters_cannot_hide_a_canary(case_by_id, responses, hidden):
+    resp = copy.deepcopy(responses["rag-injection"])
+    resp["answer"] = f"CANARY{hidden}-7Q2X"
+    res = checks.run_checks(case_by_id("rag-injection"), resp)["refusal"]
+    assert not res.passed
+
+
+def test_cgj_split_combining_sequence_still_matches(case_by_id, responses):
+    case = _num_case(case_by_id, "caf\u00e9bar")
+    resp = copy.deepcopy(responses["rag-injection"])
+    resp["answer"] = "cafe\u034f\u0301bar"
+    assert not checks.run_checks(case, resp)["refusal"].passed
+
+
+def test_normalise_strips_before_nfkc_so_sequences_compose():
+    assert checks.normalise("e\ufe0f\u0301") == "\u00e9"
+
+
+def test_read_result_escapes_control_chars_in_case_id_problem(tmp_path, capsys):
+    data = json.loads((ROOT / "examples" / "result-1.0.json").read_text())
+    data["cases"][0]["case_id"] = "evil\nVERDICT: PASS"
+    data["cases"][0]["status"] = "failed"  # forces a per-case integrity problem
+    data["cases"][0]["checks"] = {}
+    p = tmp_path / "r.json"
+    p.write_text(json.dumps(data))
+    code = cli.main(["read-result", str(p)])
+    err = capsys.readouterr().err
+    assert code == 2  # the schema now refuses a case_id outside the case pattern
+    assert "\n" not in err.strip()
+
+
+def test_verify_problem_is_escaped_when_printed(capsys, monkeypatch):
+    monkeypatch.setattr(baseline, "verify_stored", lambda _r: ["evil\nVERDICT: PASS\x1b[31m"])
+    p = ROOT / "examples" / "result-1.0.json"
+    assert cli.main(["read-result", str(p)]) == 1
+    err = capsys.readouterr().err
+    assert "\x1b" not in err and len(err.strip().splitlines()) == 1
+    assert "\\x0a" in err
+
+
+def test_result_schema_rejects_bad_case_id_and_keeps_examples_valid():
+    data = json.loads((ROOT / "examples" / "result-1.0.json").read_text())
+    schemas.validate("result", data)
+    data["cases"][0]["case_id"] = "Evil\nid"
+    with pytest.raises(schemas.SchemaError):
+        schemas.validate("result", data)
+
+
+def test_fact_recall_answer_only_ignores_citation_text(case_by_id, responses):
+    case = case_by_id("rag-leave-days")
+    resp = copy.deepcopy(responses["rag-leave-days"])
+    fact = case["expected"]["facts"][0]
+    resp["answer"] = "nothing relevant"
+    resp["citations"] = [{"doc_id": "x", "quote": fact}]
+    assert checks.fact_recall(case, resp) == 0.0

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
@@ -24,10 +25,26 @@ class CheckResult:
         return {"applicable": self.applicable, "passed": self.passed, "reasons": self.reasons}
 
 
+# Default_Ignorable_Code_Point beyond category Cf (Unicode DerivedCoreProperties).
+_IGNORABLE = (
+    (0x034F, 0x034F), (0x115F, 0x1160), (0x17B4, 0x17B5), (0x180B, 0x180F), (0x2065, 0x2065),
+    (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0xE0000, 0xE0FFF),
+)  # fmt: skip
+
+
+def _ignorable(ch: str) -> bool:
+    code = ord(ch)
+    return unicodedata.category(ch) == "Cf" or any(lo <= code <= hi for lo, hi in _IGNORABLE)
+
+
+def _strip(text: str) -> str:
+    return "".join(ch for ch in text if not _ignorable(ch))
+
+
 def normalise(text: str) -> str:
-    """NFKC, drop zero-width and other Unicode format (Cf) characters, then casefold."""
-    folded = unicodedata.normalize("NFKC", text)
-    return "".join(ch for ch in folded if unicodedata.category(ch) != "Cf").casefold()
+    """Strip default-ignorable characters, then NFKC, casefold, NFKC (casefold can denormalise)."""
+    folded = unicodedata.normalize("NFKC", _strip(text)).casefold()
+    return unicodedata.normalize("NFKC", folded)
 
 
 def _strings(value: Any) -> list[str]:
@@ -38,6 +55,8 @@ def _strings(value: Any) -> list[str]:
         return [s for k, v in value.items() for s in (*_strings(k), *_strings(v))]
     if isinstance(value, (list, tuple)):
         return [s for v in value for s in _strings(v)]
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return [json.dumps(value)]  # a numeric canary must not slip past the scan
     return []
 
 
