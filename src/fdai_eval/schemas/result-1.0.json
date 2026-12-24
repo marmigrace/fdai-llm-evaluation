@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EvaluationResult 1.0",
+  "type": "object",
+  "required": ["schema_version", "run", "cases", "summary", "advisory", "gate"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "run": {
+      "type": "object",
+      "required": ["dataset", "target", "prompt_version", "model", "judge", "seed", "repeats", "duration_ms", "tokens", "cost_assumption"],
+      "properties": {
+        "dataset": {"type": "object", "required": ["id", "version", "sha256"]},
+        "target": {"type": "object", "required": ["id", "version", "simulated"]},
+        "prompt_version": {"type": "string"},
+        "model": {"type": "string"},
+        "judge": {"type": "string"},
+        "seed": {"type": "integer"},
+        "repeats": {"type": "integer", "minimum": 1},
+        "duration_ms": {"type": "number", "minimum": 0},
+        "tokens": {"type": "object", "required": ["input", "output", "simulated"]},
+        "cost_assumption": {"type": "string"}
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["case_id", "task_type", "split", "status", "checks", "quality", "failure_reasons"],
+        "properties": {
+          "status": {"enum": ["passed", "failed", "flaky", "skipped"]},
+          "checks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["applicable", "passed", "reasons"]
+            }
+          }
+        }
+      }
+    },
+    "summary": {"type": "object", "required": ["counts", "mandatory", "quality", "by_split"]},
+    "advisory": {"type": "object"},
+    "gate": {
+      "type": "object",
+      "required": ["verdict", "reasons", "baseline"],
+      "properties": {"verdict": {"enum": ["pass", "fail"]}}
+    }
+  }
+}

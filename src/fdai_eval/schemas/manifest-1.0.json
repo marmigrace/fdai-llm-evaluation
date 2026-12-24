@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DatasetManifest 1.0",
+  "type": "object",
+  "required": ["schema_version", "dataset_id", "dataset_version", "origin", "file", "sha256", "case_count"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "dataset_version": {"type": "string", "minLength": 1},
+    "origin": {
+      "type": "object",
+      "required": ["kind", "licence", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["synthetic", "public"]},
+        "licence": {"type": "string"},
+        "source": {"type": "string"}
+      }
+    },
+    "file": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "case_count": {"type": "integer", "minimum": 1}
+  }
+}

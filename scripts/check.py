@@ -24,6 +24,7 @@ PROJECT = [
     ("Python lint", ["uv", "run", "ruff", "check", "."], "pyproject.toml"),
     ("Python types", ["uv", "run", "mypy", "src"], "pyproject.toml"),
     ("Python tests", ["uv", "run", "pytest"], "pyproject.toml"),
+    ("Evaluation harness (mandatory checks 100%; baseline not gated until the owner approves one)", ["uv", "run", "fdai-eval", "run", "--manifest", "datasets/synthetic/manifest.json", "--responses", "datasets/synthetic/responses.reference.jsonl", "--mandatory-only", "--out", "out"], "pyproject.toml"),
 ]
 
 MD_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
@@ -77,8 +78,12 @@ def main():
             skipped.append(name)
             continue
         if shutil.which(command[0]) is None and command[0] != sys.executable:
-            print(f"SKIPPED: {command[0]} is not installed")
-            skipped.append(name)
+            if needs:  # project code exists, so a missing tool must not look like a pass
+                print(f"FAILED: {command[0]} is not installed but {needs} exists")
+                failed.append(name)
+            else:
+                print(f"SKIPPED: {command[0]} is not installed")
+                skipped.append(name)
             continue
         ran += 1
         if subprocess.run(command, cwd=ROOT).returncode != 0:

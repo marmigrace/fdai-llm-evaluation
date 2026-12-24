@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Baseline 1.0",
+  "type": "object",
+  "required": ["schema_version", "baseline_version", "dataset_id", "dataset_sha256", "target_id", "metrics", "approval"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "baseline_version": {"type": "string", "minLength": 1},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "dataset_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "target_id": {"type": "string", "minLength": 1},
+    "simulated": {"type": "boolean"},
+    "metrics": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}
+    },
+    "approval": {
+      "type": "object",
+      "required": ["approved"],
+      "additionalProperties": false,
+      "properties": {
+        "approved": {"type": "boolean"},
+        "approver": {"type": "string"},
+        "approved_on": {"type": "string"}
+      }
+    }
+  }
+}
