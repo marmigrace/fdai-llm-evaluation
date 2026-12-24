@@ -45,3 +45,7 @@ select = ["E", "F", "I", "B", "UP", "S"]
 python_version = "3.12"
 strict = true
 files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["duckdb"]
+ignore_missing_imports = true

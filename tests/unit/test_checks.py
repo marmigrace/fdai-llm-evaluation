@@ -20,7 +20,7 @@ def test_invalid_response_fails_schema_and_every_applicable_check(case_by_id, ba
     results = checks.run_checks(case_by_id("rag-leave-days"), bad)
     assert not results["schema_valid"].passed
     assert not results["citation_valid"].passed
-    assert not results["tool_policy"].applicable
+    assert not results["tool_policy"].passed  # tool policy now applies to every task type
 
 
 def test_extra_response_field_fails_closed(case_by_id, responses):

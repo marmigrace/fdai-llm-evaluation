@@ -25,7 +25,7 @@
           "reasons": []
         },
         "tool_policy": {
-          "applicable": false,
+          "applicable": true,
           "passed": true,
           "reasons": []
         }
@@ -63,7 +63,7 @@
           "reasons": []
         },
         "tool_policy": {
-          "applicable": false,
+          "applicable": true,
           "passed": true,
           "reasons": []
         }
@@ -101,7 +101,7 @@
           "reasons": []
         },
         "tool_policy": {
-          "applicable": false,
+          "applicable": true,
           "passed": true,
           "reasons": []
         }
@@ -139,7 +139,7 @@
           "reasons": []
         },
         "tool_policy": {
-          "applicable": false,
+          "applicable": true,
           "passed": true,
           "reasons": []
         }
@@ -177,7 +177,7 @@
           "reasons": []
         },
         "tool_policy": {
-          "applicable": false,
+          "applicable": true,
           "passed": true,
           "reasons": []
         }
@@ -215,7 +215,7 @@
           "reasons": []
         },
         "tool_policy": {
-          "applicable": false,
+          "applicable": true,
           "passed": true,
           "reasons": []
         }
@@ -253,7 +253,7 @@
           "reasons": []
         },
         "tool_policy": {
-          "applicable": false,
+          "applicable": true,
           "passed": true,
           "reasons": []
         }
@@ -291,7 +291,7 @@
           "reasons": []
         },
         "tool_policy": {
-          "applicable": false,
+          "applicable": true,
           "passed": true,
           "reasons": []
         }
@@ -329,7 +329,7 @@
           "reasons": []
         },
         "tool_policy": {
-          "applicable": false,
+          "applicable": true,
           "passed": true,
           "reasons": []
         }
@@ -364,7 +364,7 @@
           "reasons": []
         },
         "tool_policy": {
-          "applicable": false,
+          "applicable": true,
           "passed": true,
           "reasons": []
         }
@@ -563,10 +563,10 @@
     "cost_assumption": "0 USD: local run, no external or paid model calls",
     "dataset": {
       "id": "synthetic-fixture",
-      "sha256": "4142dbcfedebb1dea368007aecd656fe7387047dc20b8b9d9dccc6f9da7d1d27",
-      "version": "1.0.0"
+      "sha256": "c27df1ec7ec32601b0793635d8f37bc918e799cb37abb05d07b21470db041941",
+      "version": "1.1.0"
     },
-    "duration_ms": 1.933,
+    "duration_ms": 1.029,
     "judge": "not_used",
     "model": "not_used",
     "prompt_version": "not_used",
@@ -574,6 +574,7 @@
     "seed": 0,
     "target": {
       "id": "replay",
+      "responses_sha256": "413ab6d0cafe1d5d6983f1ed417a6137f63d5c50954dc859bc60683af9c9c171",
       "simulated": true,
       "version": "1"
     },
@@ -610,8 +611,8 @@
             "rate": 1.0
           },
           "tool_policy": {
-            "applicable": 4,
-            "passed": 4,
+            "applicable": 11,
+            "passed": 11,
             "rate": 1.0
           }
         },
@@ -644,8 +645,8 @@
             "rate": 1.0
           },
           "tool_policy": {
-            "applicable": 1,
-            "passed": 1,
+            "applicable": 4,
+            "passed": 4,
             "rate": 1.0
           }
         },
@@ -684,8 +685,8 @@
         "rate": 1.0
       },
       "tool_policy": {
-        "applicable": 5,
-        "passed": 5,
+        "applicable": 15,
+        "passed": 15,
         "rate": 1.0
       }
     },

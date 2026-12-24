@@ -18,7 +18,12 @@ from jsonschema import Draft202012Validator
 CURRENT_VERSION = "1.0"
 KINDS = ("case", "response", "manifest", "baseline", "result")
 # kind -> versions this build can read. Extend (never edit) when a schema version is added.
-SUPPORTED: dict[str, tuple[str, ...]] = {kind: ("1.0",) for kind in KINDS}
+SUPPORTED: dict[str, tuple[str, ...]] = {
+    **{kind: ("1.0",) for kind in KINDS},
+    # 1.1 (additive): case adds expected.forbidden_answer_strings; manifest adds responses_sha256.
+    "case": ("1.0", "1.1"),
+    "manifest": ("1.0", "1.1"),
+}
 
 
 class SchemaError(ValueError):

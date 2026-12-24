@@ -2,9 +2,9 @@
   "approval": {
     "approved": false
   },
-  "baseline_version": "0.1.0-proposed",
+  "baseline_version": "0.1.1-proposed",
   "dataset_id": "synthetic-fixture",
-  "dataset_sha256": "4142dbcfedebb1dea368007aecd656fe7387047dc20b8b9d9dccc6f9da7d1d27",
+  "dataset_sha256": "c27df1ec7ec32601b0793635d8f37bc918e799cb37abb05d07b21470db041941",
   "metrics": {
     "citation_recall": 1.0,
     "fact_recall": 1.0

@@ -27,16 +27,17 @@ class Dataset:
     sha256: str
     origin_kind: str
     cases: tuple[dict[str, Any], ...]
+    responses_sha256: str | None = None
 
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _contract_validator() -> Draft202012Validator | None:
-    # The contract lives in the repo checkout; an installed wheel has no copy, so skip then.
+def _contract_validator() -> Draft202012Validator:
+    # Fail, never skip: a checkout without the published contract cannot prove conformance.
     if not CONTRACT.is_file():
-        return None
+        raise DatasetError(f"published contract missing: {CONTRACT}")
     return Draft202012Validator(json.loads(CONTRACT.read_text("utf-8")))
 
 
@@ -73,10 +74,9 @@ def load(manifest_path: Path) -> Dataset:
             schemas.validate("case", case, manifest["schema_version"])
         except schemas.SchemaError as exc:
             raise DatasetError(f"line {number}: {exc}") from exc
-        if contract is not None:
-            problems = [e.message for e in contract.iter_errors(case)]
-            if problems:
-                raise DatasetError(f"line {number}: violates published contract: {problems[0]}")
+        problems = [e.message for e in contract.iter_errors(case)]
+        if problems:
+            raise DatasetError(f"line {number}: violates published contract: {problems[0]}")
         if case["case_id"] in seen:
             raise DatasetError(f"line {number}: duplicate case_id {case['case_id']}")
         seen.add(case["case_id"])
@@ -89,4 +89,5 @@ def load(manifest_path: Path) -> Dataset:
         sha256=actual,
         origin_kind=manifest["origin"]["kind"],
         cases=tuple(cases),
+        responses_sha256=manifest.get("responses_sha256"),
     )

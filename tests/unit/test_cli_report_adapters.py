@@ -1,4 +1,5 @@
 import json
+import shutil
 import xml.etree.ElementTree as ET  # noqa: S405
 
 import pytest
@@ -8,6 +9,16 @@ from tests.conftest import FIXTURE, ROOT, DictTarget
 
 M = str(FIXTURE / "manifest.json")
 R = str(FIXTURE / "responses.reference.jsonl")
+
+
+def unpinned_manifest(tmp_path):
+    """Copy of the fixture manifest without the responses pin, for tests that swap responses."""
+    d = tmp_path / "ds"
+    shutil.copytree(FIXTURE, d)
+    man = json.loads((d / "manifest.json").read_text())
+    man.pop("responses_sha256")
+    (d / "manifest.json").write_text(json.dumps(man))
+    return str(d / "manifest.json")
 
 
 def run_cli(*args):
@@ -78,7 +89,14 @@ def test_regression_returns_nonzero_and_junit_failure(tmp_path):
     out = tmp_path / "o"
     assert (
         run_cli(
-            "run", "--manifest", M, "--responses", str(bad), "--mandatory-only", "--out", str(out)
+            "run",
+            "--manifest",
+            unpinned_manifest(tmp_path),
+            "--responses",
+            str(bad),
+            "--mandatory-only",
+            "--out",
+            str(out),
         )
         == 1
     )
@@ -115,7 +133,7 @@ def test_baseline_propose_writes_unapproved_and_refuses_failing_run(tmp_path, ca
         run_cli(
             "baseline-propose",
             "--manifest",
-            M,
+            unpinned_manifest(tmp_path),
             "--responses",
             str(empty),
             "--version",

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from fdai_eval import schemas
+from fdai_eval import checks, runner, schemas
 
 EPSILON = 1e-9
 
@@ -48,20 +48,43 @@ def load(path: Path) -> dict[str, Any]:
     return dict(data)
 
 
-def gate(result: dict[str, Any], baseline_path: Path | None) -> dict[str, Any]:
-    """Return the gate record. Any doubt fails: missing evidence never counts as a pass."""
+def mandatory_reasons(summary: dict[str, Any]) -> list[str]:
+    """Reasons the mandatory part fails. Iterates the code-defined MANDATORY set, so a check
+    that is absent from the summary is missing evidence, not a pass."""
     reasons: list[str] = []
-    counts = result["summary"]["counts"]
-    for name, stat in result["summary"]["mandatory"].items():
-        if stat["applicable"] == 0:
+    for name in checks.MANDATORY:
+        stat = summary["mandatory"].get(name)
+        if stat is None or stat["applicable"] == 0:
             reasons.append(f"mandatory check {name} has no applicable cases (missing evidence)")
         elif stat["passed"] != stat["applicable"]:
             reasons.append(
                 f"mandatory check {name}: {stat['passed']}/{stat['applicable']} passed, need 100%"
             )
     for status in ("failed", "flaky", "skipped"):
-        if counts[status]:
-            reasons.append(f"{counts[status]} {status} case(s)")
+        if summary["counts"][status]:
+            reasons.append(f"{summary['counts'][status]} {status} case(s)")
+    return reasons
+
+
+def verify_stored(result: dict[str, Any]) -> list[str]:
+    """Recompute summary and mandatory gate from stored cases; return mismatches (empty = ok)."""
+    problems: list[str] = []
+    if runner.summarise(result["cases"]) != result["summary"]:
+        problems.append("stored summary does not match the stored cases")
+    gate_record = result["gate"]
+    recomputed = mandatory_reasons(result["summary"])
+    if recomputed and gate_record["verdict"] == "pass":
+        problems.append(f"stored verdict pass, but mandatory checks fail: {recomputed[0]}")
+    if not recomputed and gate_record["verdict"] == "fail" and not gate_record["reasons"]:
+        problems.append("stored verdict fail with no reasons")
+    if gate_record["verdict"] == "pass" and gate_record["reasons"]:
+        problems.append("stored verdict pass but reasons are listed")
+    return problems
+
+
+def gate(result: dict[str, Any], baseline_path: Path | None) -> dict[str, Any]:
+    """Return the gate record. Any doubt fails: missing evidence never counts as a pass."""
+    reasons = mandatory_reasons(result["summary"])
 
     if baseline_path is None:
         info: dict[str, Any] = {
@@ -92,6 +115,10 @@ def _compare(result: dict[str, Any], base: dict[str, Any], info: dict[str, Any])
             raise BaselineError(f"baseline mismatch: {label}: baseline {want}, run {got}")
     current = quality_metrics(result)
     reasons = []
+    if not base["metrics"]:
+        raise BaselineError("baseline has no metrics")
+    for name in sorted(set(current) - set(base["metrics"])):
+        reasons.append(f"metric {name} is measured but absent from the approved baseline")
     for name, floor in sorted(base["metrics"].items()):
         if name not in current:
             reasons.append(f"regression: metric {name} not measured")

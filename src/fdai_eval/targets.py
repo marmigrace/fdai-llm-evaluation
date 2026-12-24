@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any, Protocol
@@ -29,6 +30,7 @@ class ReplayTarget:
         self.target_id = target_id
         self.version = version
         self._responses: dict[str, Any] = {}
+        self.responses_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
         for line in path.read_text("utf-8").splitlines():
             if line.strip():
                 record = json.loads(line)

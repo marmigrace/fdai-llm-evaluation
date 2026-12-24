@@ -15,6 +15,11 @@ from fdai_eval.targets import ReplayTarget
 def _run(args: argparse.Namespace) -> dict[str, Any]:
     ds = dataset.load(Path(args.manifest))
     target = ReplayTarget(Path(args.responses), target_id=args.target_id)
+    if ds.responses_sha256 and ds.responses_sha256 != target.responses_sha256:
+        raise dataset.DatasetError(
+            f"responses sha256 mismatch: manifest {ds.responses_sha256}, "
+            f"file {target.responses_sha256}"
+        )
     result = runner.run(ds, target, seed=args.seed, repeats=args.repeats)
     result["gate"] = baseline.gate(result, None if args.mandatory_only else Path(args.baseline))
     return result
@@ -52,7 +57,10 @@ def _cmd_read(args: argparse.Namespace) -> int:
     data = json.loads(Path(args.path).read_text("utf-8"))
     schemas.validate("result", data)
     print(report.to_text(data), end="")
-    return 0
+    problems = baseline.verify_stored(data)
+    for problem in problems:
+        print(f"UNVERIFIED: {problem}", file=sys.stderr)
+    return 1 if problems else 0
 
 
 def _parser() -> argparse.ArgumentParser:

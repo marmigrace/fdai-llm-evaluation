@@ -16,6 +16,18 @@ def _mean(values: list[float]) -> float | None:
     return round(sum(values) / len(values), 6) if values else None
 
 
+def _pin(target: Target) -> dict[str, str]:
+    """Record the SHA-256 of the target's input file when it has one (replay targets do)."""
+    digest = getattr(target, "responses_sha256", None)
+    return {"responses_sha256": digest} if digest else {}
+
+
+def _worst_quality(attempts: list[dict[str, float]]) -> dict[str, float]:
+    """Gate on the minimum of each quality metric across attempts."""
+    names = {n for q in attempts for n in q}
+    return {n: min(q[n] for q in attempts if n in q) for n in sorted(names)}
+
+
 def _evaluate(
     case: dict[str, Any], target: Target, repeats: int
 ) -> tuple[dict[str, Any], int, int]:
@@ -35,26 +47,27 @@ def _evaluate(
         )
     verdicts: list[str] = []
     first: dict[str, Any] = {}
+    per_attempt_quality: list[dict[str, float]] = []
     tokens_in = tokens_out = 0
     for attempt in range(repeats):
         response = target.run(case, attempt)
         results = checks.run_checks(case, response)
-        verdicts.append(repr({n: r.passed for n, r in results.items()}))
         valid = results["schema_valid"].passed
+        quality: dict[str, float] = {}
         if valid:
             tokens_in += response["usage"]["input_tokens"]
             tokens_out += response["usage"]["output_tokens"]
+            for name, value in (
+                ("fact_recall", checks.fact_recall(case, response)),
+                ("citation_recall", checks.citation_recall(case, response)),
+            ):
+                if value is not None:
+                    quality[name] = value
+        per_attempt_quality.append(quality)
+        # Verdict signature covers pass/fail of every check AND the quality values.
+        verdicts.append(repr(({n: r.passed for n, r in results.items()}, sorted(quality.items()))))
         if attempt == 0:
-            quality = {}
-            if valid:
-                quality = {
-                    "fact_recall": checks.fact_recall(case, response),
-                    "citation_recall": checks.citation_recall(case, response),
-                }
-            first = {
-                "results": results,
-                "quality": {k: v for k, v in quality.items() if v is not None},
-            }
+            first = {"results": results}
     flaky = len(set(verdicts)) > 1
     results = first["results"]
     reasons = [f"{n}: {r}" for n, res in results.items() if res.applicable for r in res.reasons]
@@ -68,13 +81,13 @@ def _evaluate(
         "split": case["split"],
         "status": status,
         "checks": {n: r.as_dict() for n, r in results.items()},
-        "quality": first["quality"],
+        "quality": _worst_quality(per_attempt_quality),
         "failure_reasons": reasons,
     }
     return record, tokens_in, tokens_out
 
 
-def _summarise(records: list[dict[str, Any]]) -> dict[str, Any]:
+def summarise(records: list[dict[str, Any]]) -> dict[str, Any]:
     counts = {
         s: sum(r["status"] == s for r in records) for s in ("passed", "failed", "flaky", "skipped")
     }
@@ -145,6 +158,7 @@ def run(
                 "id": target.target_id,
                 "version": target.version,
                 "simulated": target.simulated,
+                **_pin(target),
             },
             "prompt_version": prompt_version,
             "model": "not_used",
@@ -156,7 +170,7 @@ def run(
             "cost_assumption": "0 USD: local run, no external or paid model calls",
         },
         "cases": records,
-        "summary": _summarise(records),
+        "summary": summarise(records),
         "advisory": {},
         "gate": {
             "verdict": "fail",

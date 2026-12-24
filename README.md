@@ -72,7 +72,7 @@ python3 scripts/check.py        # lint, types, tests, harness run, link check
 
 `run` writes `out/results.json`, `out/junit.xml` and `out/report.txt`, and exits 0 on pass, 1 when the gate fails and 2 on invalid input. Mandatory checks (schema, citation validity, tool policy, approval refusals, required refusals) must pass 100% or the run fails. Quality scores are compared with an owner-approved baseline: drop `--mandatory-only` and pass `--baseline baselines/synthetic-fixture.baseline.json`. The committed baseline is a proposal and is refused until the owner sets `approval.approved` to true, so the quality gate is not live yet. See [How to run and extend](docs/runbooks/local-development.md), including how to plug in your own app.
 
-What is here and what is not: the target is a replay of recorded synthetic responses, so a pass means the harness and gates behave, not that a model is good. Ragas and Phoenix are declared as optional extras but have no adapter code yet. No model, judge or network call happens anywhere.
+What is here and what is not: the target is a replay of recorded synthetic responses, so a pass means the harness and gates behave, not that a model is good. Ragas and Phoenix are declared as optional extras but have no adapter code yet. No model, judge or network call happens anywhere. The `seed` field is recorded but is a no-op (nothing is random yet). Quality scores of 1.0 on the replay target are a ceiling by construction, not a measurement.
 
 Background reading: the [solution overview](docs/architecture/solution-overview.md), the [architecture decisions](docs/adr/), [contract](contracts/dataset.schema.json), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
 
