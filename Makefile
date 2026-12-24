@@ -11,7 +11,7 @@ test:
 test-integration:
 	uv run pytest tests/integration
 eval:
-	uv run fdai-eval validate-dataset datasets/rag.jsonl
+	uv run fdai-eval validate-dataset datasets/synthetic/manifest.json
 up:
 	docker compose up --build
 down:

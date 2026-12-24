@@ -1,0 +1,47 @@
+[project]
+name = "fdai-llm-evaluation"
+version = "0.1.0"
+description = "Reproducible local evaluation harness with deterministic safety gates and baseline regression checks."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["jsonschema>=4.23,<5"]
+
+[project.optional-dependencies]
+# Optional adapters. They never decide safety (see docs/adr/0005).
+duckdb = ["duckdb>=1.1"]
+otel = ["opentelemetry-api>=1.27", "opentelemetry-sdk>=1.27"]
+ragas = ["ragas>=0.2"]
+phoenix = ["arize-phoenix>=5"]
+
+[project.scripts]
+fdai-eval = "fdai_eval.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "types-jsonschema", "pip-audit>=2.7"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fdai_eval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S314"]
+"scripts/check.py" = ["E501", "S603", "S607"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]

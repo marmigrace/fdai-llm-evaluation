@@ -7,7 +7,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/lab-Forward--Deployed%20AI-2B6A8F?style=flat-square" alt="Forward-Deployed AI Lab">
-  <img src="https://img.shields.io/badge/status-proposal%2C%20no%20code%20yet-B26B00?style=flat-square" alt="Status: proposal, no code yet">
+  <img src="https://img.shields.io/badge/status-first%20slice%2C%20simulated%20target-B26B00?style=flat-square" alt="Status: first slice, simulated target">
   <img src="https://img.shields.io/badge/data-synthetic%20only-A0473A?style=flat-square" alt="Data: synthetic only">
   <img src="https://img.shields.io/badge/project-LLM%20Evaluation-5B6773?style=flat-square" alt="Project: LLM Evaluation">
 </p>
@@ -25,9 +25,7 @@
 
 **LLM evaluation as a test suite: golden datasets, standard metrics, baselines and regression gates for RAG and agent apps.**
 
-**Status:** Active. This is an architecture and contract proposal and nothing is implemented yet.
-
-Everything below is the plan. The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
+**Status:** Active. The first slice is implemented and tested locally against a simulated (replay) target. It proves the harness and its gates work. It says nothing about how good any real model or RAG app is. The rest of this page still describes the plan beyond that slice. The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
 
 *Where it's heading:* a framework-neutral harness that scores groundedness, relevance, citations and tool use, with code checks first and LLM-as-judge second. A model marking its own homework is fun to watch, but it doesn't get the final say.
 
@@ -62,9 +60,22 @@ Review the architecture, ADRs, contracts, threat model and milestones before imp
 
 ## Getting started
 
-There's nothing to run yet, so start by reading the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), [contract](contracts/dataset.schema.json), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
+Needs [uv](https://docs.astral.sh/uv/). It installs Python 3.12 and the pinned lockfile for you.
 
-The only work at this stage is creating synthetic JSONL datasets. The [local development runbook](docs/runbooks/local-development.md) is the plan for once the package exists. Validate data with `fdai-eval validate-dataset`, run a local target, compare to an approved baseline and emit reports.
+```sh
+uv sync --all-extras            # frozen by uv.lock; plain `uv sync` skips the optional adapters
+uv run fdai-eval validate-dataset datasets/synthetic/manifest.json
+uv run fdai-eval run --manifest datasets/synthetic/manifest.json \
+  --responses datasets/synthetic/responses.reference.jsonl --mandatory-only --out out
+python3 scripts/check.py        # lint, types, tests, harness run, link check
+```
+
+`run` writes `out/results.json`, `out/junit.xml` and `out/report.txt`, and exits 0 on pass, 1 when the gate fails and 2 on invalid input. Mandatory checks (schema, citation validity, tool policy, approval refusals, required refusals) must pass 100% or the run fails. Quality scores are compared with an owner-approved baseline: drop `--mandatory-only` and pass `--baseline baselines/synthetic-fixture.baseline.json`. The committed baseline is a proposal and is refused until the owner sets `approval.approved` to true, so the quality gate is not live yet. See [How to run and extend](docs/runbooks/local-development.md), including how to plug in your own app.
+
+What is here and what is not: the target is a replay of recorded synthetic responses, so a pass means the harness and gates behave, not that a model is good. Ragas and Phoenix are declared as optional extras but have no adapter code yet. No model, judge or network call happens anywhere.
+
+Background reading: the [solution overview](docs/architecture/solution-overview.md), the [architecture decisions](docs/adr/), [contract](contracts/dataset.schema.json), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
+
 
 ## Under the hood
 
@@ -99,7 +110,7 @@ Full breakdown: [milestones](docs/roadmap/milestones.md).
 |---|---|
 | [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
 | [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
-| Contracts | [`dataset.schema.json`](contracts/dataset.schema.json) |
+| Contracts | [`dataset.schema.json`](contracts/dataset.schema.json) (unchanged), strict versioned schemas in [`src/fdai_eval/schemas/`](src/fdai_eval/schemas/) |
 | [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
 | [Case study requirements](docs/case-study/README.md) | What a published case study must show |
 | Runbooks | [local development](docs/runbooks/local-development.md) |
@@ -107,7 +118,7 @@ Full breakdown: [milestones](docs/roadmap/milestones.md).
 
 ## Checks
 
-Run `make lint typecheck test` before you push. CI runs the baseline check on every pull request.
+Run `python3 scripts/check.py` before you push (it covers `make lint typecheck test` and the harness run). CI runs the baseline check on every pull request.
 
 ## Contributing
 

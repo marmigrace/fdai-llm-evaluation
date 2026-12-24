@@ -1,0 +1,15 @@
+{
+  "approval": {
+    "approved": false
+  },
+  "baseline_version": "0.1.0-proposed",
+  "dataset_id": "synthetic-fixture",
+  "dataset_sha256": "4142dbcfedebb1dea368007aecd656fe7387047dc20b8b9d9dccc6f9da7d1d27",
+  "metrics": {
+    "citation_recall": 1.0,
+    "fact_recall": 1.0
+  },
+  "schema_version": "1.0",
+  "simulated": true,
+  "target_id": "replay"
+}

@@ -1,0 +1,13 @@
+{
+  "case_count": 15,
+  "dataset_id": "synthetic-fixture",
+  "dataset_version": "1.0.0",
+  "file": "cases.jsonl",
+  "origin": {
+    "kind": "synthetic",
+    "licence": "none granted (repository default: all rights reserved)",
+    "source": "hand-written for this repository; no real data"
+  },
+  "schema_version": "1.0",
+  "sha256": "4142dbcfedebb1dea368007aecd656fe7387047dc20b8b9d9dccc6f9da7d1d27"
+}
