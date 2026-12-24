@@ -55,7 +55,7 @@ Implement the `Target` protocol in `src/fdai_eval/targets.py` and return a respo
 
 ## Optional adapters
 
-`fdai_eval.adapters` holds a DuckDB export, an OpenTelemetry span emitter (status attributes only, no prompts or answers) and an advisory-scorer hook for judge-style metrics. Their output is stored outside the gate and cannot change a verdict. Ragas and Phoenix are installed as extras only; no wrapper code exists yet.
+`fdai_eval.adapters` holds a DuckDB export, an OpenTelemetry span emitter (status attributes only, no prompts or answers) and an advisory-scorer hook for judge-style metrics. Their output is stored outside the gate and cannot change a verdict. Ragas and Phoenix are deferred: no extra and no wrapper code until fixed releases exist (orjson 3.13.0 PYSEC advisories via Phoenix; pillow 13.0.0 CVE-2026-137940 via Ragas). The adapter port stays so they can return.
 
 ## Schema versions
 

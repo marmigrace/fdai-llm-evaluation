@@ -8,10 +8,9 @@ dependencies = ["jsonschema>=4.23,<5"]
 
 [project.optional-dependencies]
 # Optional adapters. They never decide safety (see docs/adr/0005).
+# Ragas and Phoenix extras are deferred: orjson 3.13.0 (Phoenix) and pillow 13.0.0 (Ragas) have unfixed advisories.
 duckdb = ["duckdb>=1.1"]
 otel = ["opentelemetry-api>=1.27", "opentelemetry-sdk>=1.27"]
-ragas = ["ragas>=0.2"]
-phoenix = ["arize-phoenix>=5"]
 
 [project.scripts]
 fdai-eval = "fdai_eval.cli:main"
