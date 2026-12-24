@@ -15,6 +15,10 @@ from fdai_eval.targets import ReplayTarget
 def _run(args: argparse.Namespace) -> dict[str, Any]:
     ds = dataset.load(Path(args.manifest))
     target = ReplayTarget(Path(args.responses), target_id=args.target_id)
+    if ds.schema_version != "1.0" and not ds.responses_sha256:
+        raise dataset.DatasetError(
+            f"manifest schema {ds.schema_version} must pin responses_sha256 for a replay target"
+        )
     if ds.responses_sha256 and ds.responses_sha256 != target.responses_sha256:
         raise dataset.DatasetError(
             f"responses sha256 mismatch: manifest {ds.responses_sha256}, "
@@ -114,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         KeyError,
         ValueError,
     ) as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {report.plain(exc)}", file=sys.stderr)
         return 2
 
 

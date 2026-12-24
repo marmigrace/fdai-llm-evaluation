@@ -12,7 +12,7 @@ _CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 _XML_ILLEGAL = re.compile("[^\x09\x0a\x0d\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
 
-def _plain(value: object) -> str:
+def plain(value: object) -> str:
     """Escape control characters and newlines so untrusted values cannot forge report lines."""
     return _CONTROL.sub(lambda m: f"\\x{ord(m.group()):02x}", str(value))
 
@@ -90,7 +90,7 @@ def to_text(result: dict[str, Any]) -> str:
     )
     lines.append(f"VERDICT: {gate['verdict'].upper()}")
     lines += [f"  - {r}" for r in gate["reasons"]]
-    return "\n".join(_plain(line) for line in lines) + "\n"
+    return "\n".join(plain(line) for line in lines) + "\n"
 
 
 def write_all(result: dict[str, Any], out: Path) -> None:

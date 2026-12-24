@@ -66,9 +66,30 @@ def mandatory_reasons(summary: dict[str, Any]) -> list[str]:
     return reasons
 
 
+def _case_problems(case: dict[str, Any]) -> list[str]:
+    """Per-case integrity: the stored status must follow from the stored checks."""
+    cid, status, found = case["case_id"], case["status"], case["checks"]
+    if status == "skipped":
+        return [f"{cid}: skipped case has checks"] if found else []
+    problems = [f"{cid}: missing mandatory check {n}" for n in checks.MANDATORY if n not in found]
+    problems += [
+        f"{cid}: check {n} is not applicable but records a failure or reasons"
+        for n, c in found.items()
+        if not c["applicable"] and (not c["passed"] or c["reasons"])
+    ]
+    bad = [n for n, c in found.items() if c["applicable"] and not c["passed"]]
+    if status == "passed" and (bad or case["failure_reasons"]):
+        problems.append(f"{cid}: status passed but failing checks {bad} or failure_reasons")
+    if status == "failed" and not bad:
+        problems.append(f"{cid}: status failed but no applicable check failed")
+    return problems
+
+
 def verify_stored(result: dict[str, Any]) -> list[str]:
     """Recompute summary and mandatory gate from stored cases; return mismatches (empty = ok)."""
     problems: list[str] = []
+    for case in result["cases"]:
+        problems += _case_problems(case)
     if runner.summarise(result["cases"]) != result["summary"]:
         problems.append("stored summary does not match the stored cases")
     gate_record = result["gate"]

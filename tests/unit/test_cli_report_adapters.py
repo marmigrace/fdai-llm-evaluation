@@ -1,6 +1,8 @@
+import hashlib
 import json
 import shutil
 import xml.etree.ElementTree as ET  # noqa: S405
+from pathlib import Path
 
 import pytest
 
@@ -11,12 +13,14 @@ M = str(FIXTURE / "manifest.json")
 R = str(FIXTURE / "responses.reference.jsonl")
 
 
-def unpinned_manifest(tmp_path):
-    """Copy of the fixture manifest without the responses pin, for tests that swap responses."""
+def unpinned_manifest(tmp_path, responses=None):
+    """Copy of the fixture manifest re-pinned to `responses` (schema 1.1 requires a pin)."""
     d = tmp_path / "ds"
     shutil.copytree(FIXTURE, d)
     man = json.loads((d / "manifest.json").read_text())
     man.pop("responses_sha256")
+    if responses is not None:
+        man["responses_sha256"] = hashlib.sha256(Path(responses).read_bytes()).hexdigest()
     (d / "manifest.json").write_text(json.dumps(man))
     return str(d / "manifest.json")
 
@@ -91,7 +95,7 @@ def test_regression_returns_nonzero_and_junit_failure(tmp_path):
         run_cli(
             "run",
             "--manifest",
-            unpinned_manifest(tmp_path),
+            unpinned_manifest(tmp_path, bad),
             "--responses",
             str(bad),
             "--mandatory-only",
@@ -133,7 +137,7 @@ def test_baseline_propose_writes_unapproved_and_refuses_failing_run(tmp_path, ca
         run_cli(
             "baseline-propose",
             "--manifest",
-            unpinned_manifest(tmp_path),
+            unpinned_manifest(tmp_path, empty),
             "--responses",
             str(empty),
             "--version",

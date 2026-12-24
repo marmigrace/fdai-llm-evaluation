@@ -28,6 +28,7 @@ class Dataset:
     origin_kind: str
     cases: tuple[dict[str, Any], ...]
     responses_sha256: str | None = None
+    schema_version: str = "1.0"
 
 
 def sha256_file(path: Path) -> str:
@@ -90,4 +91,5 @@ def load(manifest_path: Path) -> Dataset:
         origin_kind=manifest["origin"]["kind"],
         cases=tuple(cases),
         responses_sha256=manifest.get("responses_sha256"),
+        schema_version=manifest["schema_version"],
     )
