@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Reproducible local evaluation harness with deterministic safety gates and baseline regression checks."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
+license = "MIT"
 dependencies = ["jsonschema>=4.23,<5"]
 
 [project.optional-dependencies]
