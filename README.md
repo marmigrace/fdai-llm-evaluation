@@ -16,8 +16,6 @@
 
 **Status:** Active. The first slice works locally: a command-line harness that validates a dataset, scores recorded responses and fails the run when a mandatory check fails. The target is a replay of synthetic responses, so a pass shows that the harness and its gates work. It says nothing about how good any real model or RAG app is.
 
-The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
-
 *Where it's heading:* a framework-neutral harness that scores groundedness, relevance, citations and tool use, with code checks first and LLM-as-judge second. A model marking its own homework is fun to watch, but it doesn't get the final say.
 
 ## Contents
@@ -29,7 +27,6 @@ The target organisation is `forward-deployed-ai-lab` and the current owner is `m
 - [Roadmap](#roadmap)
 - [Getting started](#getting-started)
 - [Repository map](#repository-map)
-- [Under the hood](#under-the-hood)
 - [Checks](#checks)
 - [Contributing](#contributing)
 - [Security](#security)
@@ -115,26 +112,12 @@ To test your own app, compare with a baseline or look for flaky cases, see [how 
 | [`src/fdai_eval/`](src/fdai_eval/) and [`tests/`](tests/) | The harness and its tests |
 | [`datasets/synthetic/`](datasets/synthetic/) | The cases, the recorded responses and the manifest that pins them |
 | [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
-| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
+| [Architecture decisions](docs/adr/) | Proposed decisions on language, persistence, deployment, observability and contracts |
 | Contracts | [`dataset.schema.json`](contracts/dataset.schema.json) (unchanged), strict versioned schemas in [`src/fdai_eval/schemas/`](src/fdai_eval/schemas/) |
 | [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
 | [Case study requirements](docs/case-study/README.md) | What a published case study must show |
 | [Local development](docs/runbooks/local-development.md) | How to run, extend and clean up |
 | [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
-
-## Under the hood
-
-Five design decisions are written down as proposed ADRs:
-
-| Decision | What was chosen |
-|---|---|
-| [Language and package](docs/adr/0001-language-framework.md) | Python 3.12 package + CLI, `uv`, pytest, Ruff, mypy |
-| [Results storage](docs/adr/0002-persistence.md) | JSONL datasets and JSON artifacts are portable |
-| [Deployment](docs/adr/0003-deployment.md) | CLI and GitHub Actions first |
-| [Observability](docs/adr/0004-observability.md) | OpenTelemetry ingestion and Phoenix local backend |
-| [Metrics and contracts](docs/adr/0005-metrics-and-contracts.md) | JSON Schema for case and result records |
-
-[ADR 0005](docs/adr/0005-metrics-and-contracts.md) records how the first slice was built and which decisions the owner made.
 
 ## Checks
 
