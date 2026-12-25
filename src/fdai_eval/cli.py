@@ -63,7 +63,7 @@ def _cmd_read(args: argparse.Namespace) -> int:
     print(report.to_text(data), end="")
     problems = baseline.verify_stored(data)
     for problem in problems:
-        print(f"UNVERIFIED: {problem}", file=sys.stderr)
+        print(f"UNVERIFIED: {report.plain(problem)}", file=sys.stderr)
     return 1 if problems else 0
 
 

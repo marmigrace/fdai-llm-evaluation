@@ -7,4 +7,4 @@ Create CLI/package, JSONL validation, synthetic 10 RAG + 5 workflow cases, adapt
 ## M3 — First evaluation slice
 Run HTTP target against synthetic cases; calculate deterministic citation/schema/tool checks; save reproducible JSON and JUnit results; compare to checked-in baseline.
 ## M4 — Rich evaluation and reporting
-Add Ragas/Phoenix, HTML/Markdown output, flaky-case reporting, tracing, and performance/cost summaries. Publish only measured results.
+Add Ragas/Phoenix (deferred until advisory-free releases exist), HTML/Markdown output, flaky-case reporting, tracing, and performance/cost summaries. Publish only measured results.

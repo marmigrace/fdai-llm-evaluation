@@ -10,5 +10,6 @@ Owner decisions of 25 December 2026, implemented in `src/fdai_eval/`:
 - Schemas are versioned (`MAJOR.MINOR`). Old records are read by their pinned version. A breaking change needs owner approval first.
 - The published `contracts/dataset.schema.json` is unchanged. Strict schemas live in `src/fdai_eval/schemas/` and every case must still satisfy the published contract.
 - Ragas, Phoenix and OpenTelemetry are optional and never decide safety.
+- Ragas and Phoenix extras are deferred until fixed releases exist: orjson 3.13.0 (PYSEC advisories, via Phoenix) and pillow 13.0.0 (CVE-2026-137940, via Ragas). The adapter port stays.
 
 Status remains Proposed until the owner accepts the ADR.
