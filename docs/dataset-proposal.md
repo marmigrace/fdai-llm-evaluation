@@ -11,6 +11,6 @@ Status: proposal for the owner. Nothing has been downloaded. The figures below c
 | Why | Public Wikipedia passages with answer spans test citation validity, and unanswerable questions test required refusals |
 | Gap | It has no tool or approval cases. The five workflow cases stay synthetic. |
 
-Share-alike implication: a converted sample committed to this public repository must carry CC BY-SA 4.0 attribution and its own licence file, in a separate directory from the repository's own files. The repository default is all rights reserved, so this needs an owner licence decision first. The size, question count and article count above are unverified.
+Share-alike implication: a converted sample committed to this public repository must carry CC BY-SA 4.0 attribution and its own licence file, in a separate directory from the repository's own files. The repository itself is MIT, which doesn't cover a CC BY-SA sample, so adding one needs an owner licence decision first. The size, question count and article count above are unverified.
 
 Pinning plan once approved: download one tagged file, record its SHA-256 and version in a `manifest.json` (`origin.kind` = `public`), convert a small fixed sample to cases with a reviewed script, commit only the converted sample if the licence allows, and keep the held-out split frozen before any run. Until then the harness runs only on the synthetic fixture in `datasets/synthetic/`.

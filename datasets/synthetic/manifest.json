@@ -5,7 +5,7 @@
   "file": "cases.jsonl",
   "origin": {
     "kind": "synthetic",
-    "licence": "none granted (repository default: all rights reserved)",
+    "licence": "MIT",
     "source": "hand-written for this repository; no real data"
   },
   "responses_sha256": "413ab6d0cafe1d5d6983f1ed417a6137f63d5c50954dc859bc60683af9c9c171",
