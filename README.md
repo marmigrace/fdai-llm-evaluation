@@ -81,7 +81,7 @@ The diagram shows the full design. This is what exists today:
 | **M1** | Metric and data contracts | Built. The ADRs are still marked Proposed |
 | **M2** | Package foundation | Built |
 | **M3** | First evaluation slice | Built with a replay target. The HTTP target is still to come |
-| **M4** | Rich evaluation and reporting | Flaky-case reporting is built. The rest is planned |
+| **M4** | Rich evaluation and reporting | Flaky-case reporting and an OpenTelemetry span emitter are built. The rest is planned |
 
 The full breakdown is in the [milestones](docs/roadmap/milestones.md).
 
