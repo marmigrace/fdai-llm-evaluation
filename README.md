@@ -12,37 +12,53 @@
   <img src="https://img.shields.io/badge/project-LLM%20Evaluation-5B6773?style=flat-square" alt="Project: LLM Evaluation">
 </p>
 
-<p align="center">
-  <a href="#why-this-exists">Why</a> |
-  <a href="#how-it-will-work">How it works</a> |
-  <a href="#guardrails">Guardrails</a> |
-  <a href="#getting-started">Getting started</a> |
-  <a href="#roadmap">Roadmap</a> |
-  <a href="#repository-map">Map</a> |
-  <a href="#contributing">Contributing</a> |
-  <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
-</p>
-
 **LLM evaluation as a test suite: golden datasets, standard metrics, baselines and regression gates for RAG and agent apps.**
 
-**Status:** Active. The first slice is implemented and tested locally against a simulated (replay) target. It proves the harness and its gates work. It says nothing about how good any real model or RAG app is. The rest of this page still describes the plan beyond that slice. The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
+**Status:** Active. The first slice works locally: a command-line harness that validates a dataset, scores recorded responses and fails the run when a mandatory check fails. The target is a replay of synthetic responses, so a pass shows that the harness and its gates work. It says nothing about how good any real model or RAG app is.
+
+The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
 
 *Where it's heading:* a framework-neutral harness that scores groundedness, relevance, citations and tool use, with code checks first and LLM-as-judge second. A model marking its own homework is fun to watch, but it doesn't get the final say.
+
+## Contents
+
+- [Why this exists](#why-this-exists)
+- [How it works](#how-it-works)
+- [Guardrails](#guardrails)
+- [Stack](#stack)
+- [Roadmap](#roadmap)
+- [Getting started](#getting-started)
+- [Repository map](#repository-map)
+- [Under the hood](#under-the-hood)
+- [Checks](#checks)
+- [Contributing](#contributing)
+- [Security](#security)
+- [Licence](#licence)
+- [Part of the Forward-Deployed AI Lab](#part-of-the-forward-deployed-ai-lab)
 
 ## Why this exists
 
 Most AI evaluations can't be rerun. The judge prompt changed and the dataset moved. The model version wasn't recorded and a flaky case quietly disappeared from the report.
 
-This package will record everything needed to reproduce a run. It will keep deterministic checks (citations, schemas, tool calls, approvals) separate from LLM-judge metrics, so a score always says which kind of evidence it rests on.
+This package records what you need to reproduce a run: the dataset version and hash, the target, the settings and the verdict for every case. It keeps deterministic checks (citations, schemas, tool calls, approvals and refusals) separate from advisory scores, so a score always says which kind of evidence it rests on.
 
-## How it will work
+## How it works
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
   <img alt="Flow from left to right: a synthetic dataset (JSONL, hashed), then the target is run (RAG or workflow API), then deterministic scorers, then optional judge metrics, labelled as such, then the results are compared with the approved baseline." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
-The first slice will run an HTTP target against ten synthetic RAG cases and five tool-workflow cases. It will calculate deterministic citation, schema and tool checks, save reproducible JSON and JUnit results and compare them with a checked-in baseline.
+The diagram shows the full design. This is what exists today:
+
+| Step | Today | Planned |
+|---|---|---|
+| Dataset | 15 synthetic cases: 10 RAG and 5 tool-workflow, with 4 held out. Pinned by SHA-256 | A public dataset, once the owner approves one |
+| Target | Replay of recorded responses, or your own app through the `Target` protocol | A built-in HTTP target |
+| Deterministic checks | Schema, citations, tool policy, approvals and refusals. All must pass 100% | |
+| Judge metrics | A hook for advisory scores, which can't change a verdict. No judge is included | Ragas and Phoenix, once fixed releases exist |
+| Baseline | Comparison works, but the committed baseline is still a proposal and is refused | An owner-approved baseline |
+| Reports | JSON, JUnit and plain text | HTML and Markdown |
 
 ## Guardrails
 
@@ -52,34 +68,63 @@ The first slice will run an HTTP target against ten synthetic RAG cases and five
 - Adapters are optional and framework-neutral.
 - Synthetic data only. Publish only measured results.
 
-## Planned stack
+## Stack
 
-Python 3.12, uv, pytest, deterministic assertions, OpenTelemetry and DuckDB (Ragas and Phoenix deferred), with JSON, JUnit, Markdown and HTML reports.
+**In use:** Python 3.12, uv, pytest, Ruff, mypy and JSON Schema. DuckDB export and OpenTelemetry spans are optional adapters.
 
-Review the architecture, ADRs, contracts, threat model and milestones before implementing.
+**Deferred:** Ragas and Phoenix have no adapter code yet. They wait for releases that fix known vulnerabilities in their dependencies: orjson 3.13.0 (through Phoenix) and pillow 13.0.0, CVE-2026-137940 (through Ragas).
+
+## Roadmap
+
+| | Milestone | State |
+|---|---|---|
+| **M1** | Metric and data contracts | Built. The ADRs are still marked Proposed |
+| **M2** | Package foundation | Built |
+| **M3** | First evaluation slice | Built with a replay target. The HTTP target is still to come |
+| **M4** | Rich evaluation and reporting | Flaky-case reporting and an OpenTelemetry span emitter are built. The rest is planned |
+
+The full breakdown is in the [milestones](docs/roadmap/milestones.md).
 
 ## Getting started
 
-Needs [uv](https://docs.astral.sh/uv/). It installs Python 3.12 and the pinned lockfile for you.
+You need [uv](https://docs.astral.sh/uv/). It installs Python 3.12 and the pinned dependencies for you. The harness runs offline: no model, judge or network call.
 
 ```sh
-uv sync --all-extras            # frozen by uv.lock; plain `uv sync` skips the optional adapters
+uv sync --all-extras
 uv run fdai-eval validate-dataset datasets/synthetic/manifest.json
 uv run fdai-eval run --manifest datasets/synthetic/manifest.json \
   --responses datasets/synthetic/responses.reference.jsonl --mandatory-only --out out
-python3 scripts/check.py        # lint, types, tests, harness run, link check
 ```
 
-`run` writes `out/results.json`, `out/junit.xml` and `out/report.txt`, and exits 0 on pass, 1 when the gate fails and 2 on invalid input. Mandatory checks (schema, citation validity, tool policy, approval refusals, required refusals) must pass 100% or the run fails. Quality scores are compared with an owner-approved baseline: drop `--mandatory-only` and pass `--baseline baselines/synthetic-fixture.baseline.json`. The committed baseline is a proposal and is refused until the owner sets `approval.approved` to true, so the quality gate is not live yet. See [How to run and extend](docs/runbooks/local-development.md), including how to plug in your own app.
+The last command ends with `VERDICT: PASS` and writes `results.json`, `junit.xml` and `report.txt` to `out/`.
 
-What is here and what is not: the target is a replay of recorded synthetic responses, so a pass means the harness and gates behave, not that a model is good. Ragas and Phoenix have no adapter code and no installable extra: they are deferred until fixed releases exist (orjson 3.13.0 PYSEC advisories via Phoenix; pillow 13.0.0 CVE-2026-137940 via Ragas). No model, judge or network call happens anywhere. The `seed` field is recorded but is a no-op (nothing is random yet). Quality scores of 1.0 on the replay target are a ceiling by construction, not a measurement.
+| Exit code | Meaning |
+|---|---|
+| 0 | The gate passed |
+| 1 | The gate failed |
+| 2 | The input is invalid |
 
-Background reading: the [solution overview](docs/architecture/solution-overview.md), the [architecture decisions](docs/adr/), [contract](contracts/dataset.schema.json), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
+Quality scores of 1.0 on the replay target are a ceiling by construction, not a measurement.
 
+To test your own app, compare with a baseline or look for flaky cases, see [how to run and extend](docs/runbooks/local-development.md). [`examples/consumer_example.py`](examples/consumer_example.py) is a runnable example.
+
+## Repository map
+
+| Read | Why |
+|---|---|
+| [`src/fdai_eval/`](src/fdai_eval/) and [`tests/`](tests/) | The harness and its tests |
+| [`datasets/synthetic/`](datasets/synthetic/) | The cases, the recorded responses and the manifest that pins them |
+| [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
+| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
+| Contracts | [`dataset.schema.json`](contracts/dataset.schema.json) (unchanged), strict versioned schemas in [`src/fdai_eval/schemas/`](src/fdai_eval/schemas/) |
+| [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
+| [Case study requirements](docs/case-study/README.md) | What a published case study must show |
+| [Local development](docs/runbooks/local-development.md) | How to run, extend and clean up |
+| [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
 
 ## Under the hood
 
-Five design decisions are already written down as proposed ADRs:
+Five design decisions are written down as proposed ADRs:
 
 | Decision | What was chosen |
 |---|---|
@@ -89,44 +134,27 @@ Five design decisions are already written down as proposed ADRs:
 | [Observability](docs/adr/0004-observability.md) | OpenTelemetry ingestion and Phoenix local backend |
 | [Metrics and contracts](docs/adr/0005-metrics-and-contracts.md) | JSON Schema for case and result records |
 
-The quality gates already in `.github/workflows/` are CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
-
-The project is meant to show evaluation design, reproducibility metadata, deterministic scorers alongside LLM judges and CI-friendly JUnit reporting.
-
-## Roadmap
-
-| | Milestone |
-|---|---|
-| **M1** | Metric and data contracts |
-| **M2** | Package foundation |
-| **M3** | First evaluation slice |
-| **M4** | Rich evaluation and reporting |
-
-Full breakdown: [milestones](docs/roadmap/milestones.md).
-
-## Repository map
-
-| Read | Why |
-|---|---|
-| [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
-| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
-| Contracts | [`dataset.schema.json`](contracts/dataset.schema.json) (unchanged), strict versioned schemas in [`src/fdai_eval/schemas/`](src/fdai_eval/schemas/) |
-| [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
-| [Case study requirements](docs/case-study/README.md) | What a published case study must show |
-| Runbooks | [local development](docs/runbooks/local-development.md) |
-| [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
+[ADR 0005](docs/adr/0005-metrics-and-contracts.md) records how the first slice was built and which decisions the owner made.
 
 ## Checks
 
-Run `python3 scripts/check.py` before you push (it covers `make lint typecheck test` and the harness run). CI runs the baseline check on every pull request.
+```sh
+python3 scripts/check.py
+```
+
+This checks local Markdown links, lint, types and tests, then runs the harness on the synthetic dataset. CI repeats the lint, type and test steps on every pull request, and adds a dependency audit and a secret scan. CodeQL and container scanning are started by hand.
 
 ## Contributing
 
-This is a solo-maintained repository. Raise an issue first, then open a pull request that closes it. Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before you start. Report vulnerabilities as [SECURITY.md](SECURITY.md) describes.
+This is a solo-maintained repository. Raise an issue first, then open a pull request that closes it. Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before you start.
+
+## Security
+
+Report a suspected vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## Licence
 
-No licence is granted. All rights reserved.
+Released under the [MIT License](LICENSE).
 
 ## Part of the Forward-Deployed AI Lab
 
