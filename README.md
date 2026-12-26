@@ -34,9 +34,15 @@
 
 ## Why this exists
 
+When I led the move of an integration platform to a new version, I prepared automated tests we could run again after every change. "It worked when I tried it" isn't a migration plan.
+
+Changing an AI model is a migration too. This gives it the same treatment: same questions, same checks, and a fail that stops the run.
+
 Most AI evaluations can't be rerun. The judge prompt changed and the dataset moved. The model version wasn't recorded and a flaky case quietly disappeared from the report.
 
 This package records what you need to reproduce a run: the dataset version and hash, the target, the settings and the verdict for every case. It keeps deterministic checks (citations, schemas, tool calls, approvals and refusals) separate from advisory scores, so a score always says which kind of evidence it rests on.
+
+**What it shows:** repeatable testing, release gates and honest reporting.
 
 ## How it works
 
